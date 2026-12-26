@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173c35">
+<title>HR Furni Smart</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#172923;--muted:#718078;--green:#1d6654;--line:#e4eae5;--gold:#d49a36;--red:#b64b45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:#173c35;color:white;padding:18px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:20px;margin:0}header small{opacity:.75}.wrap{max-width:1100px;margin:auto;padding:18px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}nav button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#e5eee9;color:#205545;font-weight:650;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--green);color:white}.btn.light{background:#eef2ef;color:#244b40}.btn.danger{background:#fae9e7;color:#9c342f}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 2px 8px #10291a08}
+.metric{font-size:24px;font-weight:750;margin-top:7px}.muted{color:var(--muted);font-size:13px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}.sectionhead h2{font-size:18px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{display:block;font-size:13px;color:#52645b;margin-bottom:5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d9e2dc;border-radius:9px;background:white;color:var(--ink);font:inherit}textarea{min-height:75px;resize:vertical}
+.field.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#607168;font-weight:650;background:#f9fbf9}
+.tablewrap{overflow:auto}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#edf3ef;color:#28614e;font-size:12px}.pill.warn{background:#fff3dc;color:#94620e}.pill.red{background:#fbe9e7;color:#a33c35}
+.hidden{display:none!important}.empty{padding:22px;text-align:center;color:var(--muted)}.notice{background:#fff8e8;border:1px solid #f0dfb8;border-radius:12px;padding:12px;color:#77571e;font-size:13px;margin:12px 0}
+.search{max-width:280px}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.wrap{padding:12px}.metric{font-size:21px}header{padding:15px}.formgrid{grid-template-columns:1fr}}
+
+#cropModal{position:fixed;inset:0;background:#071c18dd;z-index:9999;display:none;align-items:center;justify-content:center;padding:12px}#cropModal.open{display:flex}.cropCard{background:#fff;border-radius:16px;padding:14px;width:min(680px,100%);max-height:96vh;overflow:auto}.cropStage{display:flex;align-items:center;justify-content:center;background:#18231f;border-radius:10px;min-height:220px;max-height:62vh;overflow:hidden;touch-action:none}.cropWrap{position:relative;display:inline-block;line-height:0;max-width:100%;max-height:62vh}.cropWrap img{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}.cropBox{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;left:10%;top:10%;width:80%;height:80%;touch-action:none;cursor:move}.cropHandle{position:absolute;width:24px;height:24px;right:-3px;bottom:-3px;background:#f4c15e;border:2px solid #fff;border-radius:6px;touch-action:none;cursor:nwse-resize}.cropHelp{font-size:13px;color:#64736b;margin:9px 0}.cropActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.cropActions button{flex:1;min-width:110px}
+
+@media print{header,nav,.actions,.btn,.notice{display:none!important}body{background:white}.wrap{max-width:none;padding:0}.card,.panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div><h1>🪵 HR Furni Smart</h1><small>ফার্নিচার ব্যবসার হিসাব ও অর্ডার ব্যবস্থাপনা</small></div><div style="text-align:right"><div id="today" style="font-size:13px"></div><small id="cloudStatus">লগইন প্রয়োজন</small> <button id="signOutBtn" class="btn light hidden" onclick="signOutApp()">লগআউট</button></div></header>
+<div id="loginScreen" style="max-width:440px;margin:35px auto;padding:18px">
+ <div class="panel"><h2>HR Furni Smart — Owner Login</h2><p class="muted">আপনার Firebase Owner অ্যাকাউন্টের ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
+ <form id="loginForm"><div style="margin:12px 0"><label>ইমেইল</label><input id="loginEmail" type="email" autocomplete="username" required></div><div style="margin:12px 0"><label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password" required></div><button class="btn primary" id="loginBtn" type="submit">লগইন</button><p id="loginMessage" class="muted" role="status"></p></form>
+ <div class="notice">শুধু অনুমোদিত Owner অ্যাকাউন্ট প্রবেশ করতে পারবে। পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না।</div></div>
+</div>
+<div class="wrap hidden" id="appMain">
+<nav id="nav">
+<button class="active" data-tab="home">ড্যাশবোর্ড</button><button data-tab="customers">কাস্টমার</button><button data-tab="orders">অর্ডার</button><button data-tab="ledger">দৈনিক হিসাব</button><button data-tab="reports">রিপোর্ট</button><button data-tab="backup">ব্যাকআপ</button>
+</nav>
+<div id="home" class="page">
+<div class="cards">
+<div class="card"><div class="muted">আজকের আয়</div><div class="metric" id="todayIn">৳০</div></div>
+<div class="card"><div class="muted">আজকের খরচ</div><div class="metric" id="todayOut">৳০</div></div>
+<div class="card"><div class="muted">চলমান অর্ডার</div><div class="metric" id="activeOrders">০</div></div>
+<div class="card"><div class="muted">মোট বকেয়া</div><div class="metric" id="dueTotal">৳০</div></div>
+</div>
+<div class="grid2">
+<div class="panel"><div class="sectionhead"><h2>সাম্প্রতিক অর্ডার</h2><button class="btn light" onclick="showTab('orders')">সব দেখুন</button></div><div id="recentOrders"></div></div>
+<div class="panel"><div class="sectionhead"><h2>দ্রুত কাজ</h2></div><div class="actions"><button class="btn primary" onclick="showTab('orders');document.getElementById('orderForm').scrollIntoView()">＋ নতুন অর্ডার</button><button class="btn" onclick="showTab('customers');document.getElementById('customerForm').scrollIntoView()">＋ কাস্টমার যোগ</button><button class="btn" onclick="showTab('ledger');document.getElementById('ledgerForm').scrollIntoView()">＋ আয়/খরচ যোগ</button></div><div class="notice">ইন্টারনেট থাকলে হিসাব ও কমপ্রেস করা কাস্টমারের ছবি Firestore-এ সিঙ্ক হবে। অফলাইনে তথ্য ডিভাইসে থাকবে; ইন্টারনেট ফিরলে সিঙ্কের চেষ্টা হবে। ফ্রি স্টোরেজ/ব্যবহারের সীমা প্রযোজ্য।</div></div>
+</div></div>
+
+<div id="customers" class="page hidden">
+<div class="sectionhead"><h2>কাস্টমার ম্যানেজমেন্ট</h2><input class="search" id="customerSearch" placeholder="নাম / আইডি / ফোন খুঁজুন" oninput="renderCustomers()"></div>
+<div class="panel"><h3>নতুন কাস্টমার</h3><form id="customerForm"><div class="formgrid">
+<div><label>কাস্টমারের নাম *</label><input name="name" required></div><div><label>মোবাইল নম্বর *</label><input name="phone" required></div>
+<div><label>ঠিকানা</label><input name="address"></div><div><label>পরিচিতি / নোট</label><input name="note"></div>
+<div><label>কাস্টমারের ছবি</label><input name="photo" type="file" accept="image/*"></div>
+<div><label>অতিরিক্ত ছবি / নমুনা ডিজাইন (সর্বোচ্চ ৫টি)</label><input name="gallery" type="file" accept="image/*" multiple></div>
+</div><div class="muted">প্রতিটি ছবি যোগ করার সময় প্রয়োজনীয় অংশ নিজে বেছে নিতে পারবেন। অ্যাপ নিজে ছবি কমপ্রেস করবে; ইন্টারনেট থাকলে অন্য ডিভাইসে দেখার জন্য Firestore-এ সিঙ্কের চেষ্টা হবে। Firebase-এর ফ্রি সীমা প্রযোজ্য।</div><div class="actions"><button class="btn primary">কাস্টমার সংরক্ষণ</button></div></form></div>
+<div class="panel" style="margin-top:14px"><div class="tablewrap" id="customerTable"></div></div>
+</div>
+
+<div id="orders" class="page hidden">
+<div class="sectionhead"><h2>কাজের অর্ডার</h2><input class="search" id="orderSearch" placeholder="অর্ডার / কাস্টমার খুঁজুন" oninput="renderOrders()"></div>
+<div class="panel"><h3>নতুন অর্ডার</h3><form id="orderForm"><div class="formgrid">
+<div><label>কাস্টমার *</label><select name="customerId" id="orderCustomer" required></select></div><div><label>কাজের নাম *</label><input name="work" placeholder="যেমন: কাঠের খাট তৈরি" required></div>
+<div><label>অর্ডারের তারিখ *</label><input name="date" type="date" required></div><div><label>ডেলিভারির তারিখ</label><input name="delivery" type="date"></div>
+<div><label>মোট মূল্য (৳) *</label><input name="total" type="number" min="0" required></div><div><label>অগ্রিম (৳)</label><input name="advance" type="number" min="0" value="0"></div>
+<div><label>অর্ডারের অবস্থা</label><select name="status"><option>নতুন</option><option>কাজ চলছে</option><option>সম্পন্ন</option><option>ডেলিভারি হয়েছে</option><option>বাতিল</option></select></div><div><label>মাপ / উপকরণ / বিস্তারিত</label><input name="details"></div>
+<div class="field full"><label>অর্ডারের পণ্যের নামের তালিকা (সর্বোচ্চ ১৫টি; প্রতি লাইনে ১টি নাম)</label><textarea name="productNames" rows="5" placeholder="যেমন:
+খাট
+আলমারি
+ড্রেসিং টেবিল"></textarea><div class="muted">একটি লাইনে একটি পণ্যের নাম লিখুন। সর্বোচ্চ ১৫টি নাম রাখা যাবে।</div></div>
+<div class="field full"><label>বিশেষ নির্দেশনা</label><textarea name="note"></textarea></div>
+<div class="field full"><label>অর্ডার করা পণ্যের ছবি (সর্বোচ্চ ৭টি)</label><input name="productPhotos" type="file" accept="image/*" multiple><div class="muted">প্রতিটি ছবির কোন অংশ রাখবেন, নিজে বক্স সরিয়ে ও বড়-ছোট করে নির্বাচন করুন। পুরো ছবি রাখতে “পুরো ছবি রাখুন” চাপুন। ছবি কোয়ালিটি যতটা সম্ভব রেখে অ্যাপের নির্ধারিত সীমার মধ্যে স্বয়ংক্রিয়ভাবে কমপ্রেস হবে।</div></div>
+</div><div class="actions"><button class="btn primary">অর্ডার সংরক্ষণ</button></div></form></div>
+<div class="panel" style="margin-top:14px"><div class="tablewrap" id="orderTable"></div></div>
+</div>
+
+<div id="ledger" class="page hidden">
+<div class="sectionhead"><h2>দৈনিক আয়-ব্যয়ের হিসাব</h2></div>
+<div class="panel"><h3>নতুন লেনদেন</h3><form id="ledgerForm"><div class="formgrid">
+<div><label>ধরন</label><select name="type"><option value="in">আয়</option><option value="out">খরচ</option></select></div><div><label>তারিখ</label><input name="date" type="date" required></div>
+<div><label>পরিমাণ (৳) *</label><input name="amount" type="number" min="1" required></div><div><label>খাত</label><select name="category"><option>অর্ডারের টাকা</option><option>মালামাল ক্রয়</option><option>কর্মচারীর মজুরি</option><option>দোকান ভাড়া</option><option>পরিবহন</option><option>অন্যান্য</option></select></div>
+<div><label>কাস্টমার / সংশ্লিষ্ট ব্যক্তি</label><input name="person"></div><div><label>বিবরণ</label><input name="description"></div>
+</div><div class="actions"><button class="btn primary">হিসাব সংরক্ষণ</button></div></form></div>
+<div class="panel" style="margin-top:14px"><div class="tablewrap" id="ledgerTable"></div></div>
+</div>
+
+<div id="reports" class="page hidden"><div class="sectionhead"><h2>ব্যবসার রিপোর্ট</h2><button class="btn" onclick="window.print()">প্রিন্ট / PDF</button></div><div class="cards">
+<div class="card"><div class="muted">সর্বমোট আয়</div><div class="metric" id="allIn">৳০</div></div><div class="card"><div class="muted">সর্বমোট খরচ</div><div class="metric" id="allOut">৳০</div></div><div class="card"><div class="muted">অর্ডারের মোট মূল্য</div><div class="metric" id="orderValue">৳০</div></div><div class="card"><div class="muted">আনুমানিক নগদ পার্থক্য</div><div class="metric" id="net">৳০</div></div>
+</div><div class="panel"><h3>কাস্টমারভিত্তিক বকেয়া</h3><div id="dueReport"></div></div><p class="muted">নোট: এখানে আয়-ব্যয়ের মোট পার্থক্য দেখানো হয়; এটি অর্ডারভিত্তিক প্রকৃত লাভ নয়। প্রকৃত লাভের জন্য প্রতিটি অর্ডারের উপকরণ ও শ্রম খরচ আলাদাভাবে যুক্ত করতে হবে।</p></div>
+
+<div id="backup" class="page hidden"><div class="panel"><h2>ডেটা ব্যাকআপ ও পুনরুদ্ধার</h2><p class="muted">হিসাবের তথ্য Firestore-এ সিঙ্ক হয়। তবুও নিয়মিত JSON ব্যাকআপ ডাউনলোড করে নিরাপদে রাখুন।</p><div class="actions"><button class="btn primary" onclick="exportData()">ব্যাকআপ ডাউনলোড</button><label class="btn light" style="display:inline-block">ব্যাকআপ ফাইল আপলোড <input type="file" accept="application/json" onchange="importData(event)" style="display:none"></label></div><div class="notice">Owner-only প্রবেশ চালু। কাস্টমারের ছবি ছোট করে Firestore-এর আলাদা customerPhotos সংগ্রহে সিঙ্ক হয়। Firestore-এর ফ্রি সীমা ছাড়ালে সিঙ্ক ব্যর্থ হতে পারে; কোনো বিলিং স্বয়ংক্রিয়ভাবে চালু হবে না। নিয়মিত ব্যাকআপ রাখুন।</div><h3>বর্তমান ডিভাইসের তথ্য</h3><div id="dataStats" class="muted"></div></div></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<div id="cropModal" aria-modal="true" role="dialog" aria-label="ছবি কাটুন"><div class="cropCard"><h3 style="margin:2px 0 8px">ছবির প্রয়োজনীয় অংশ বেছে নিন</h3><div class="cropHelp">আপনি নিজে বক্সটি সরিয়ে ও কোণার হলুদ চিহ্ন টেনে প্রয়োজনমতো ছোট-বড় করে ছবির অংশ বেছে নিন। পুরো ছবি রাখতে “পুরো ছবি রাখুন” চাপুন।</div><div class="cropStage"><div class="cropWrap" id="cropWrap"><img id="cropImage" alt="ছবি কাটার পূর্বরূপ"><div class="cropBox" id="cropBox"><div class="cropHandle" id="cropHandle"></div></div></div></div><div class="cropActions"><button type="button" class="btn light" id="cropFullBtn">পুরো ছবি রাখুন</button><button type="button" class="btn light" id="cropCancelBtn">বাতিল</button><button type="button" class="btn primary" id="cropApplyBtn">এই অংশ রাখুন</button></div></div></div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyACHISCKvi9xOqju46ZNJbK5jU2TjSa5_o",
+  authDomain: "furni-dec8e.firebaseapp.com",
+  projectId: "furni-dec8e",
+  storageBucket: "furni-dec8e.firebasestorage.app",
+  messagingSenderId: "349920824929",
+  appId: "1:349920824929:web:76defb4fd07a05f9da2420"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const firestore = firebase.firestore();
+const persistenceReady=firestore.enablePersistence({synchronizeTabs:true}).catch(err=>{console.warn('Firestore offline persistence unavailable:',err.code||err);return false;});
+const OWNER_UID = "iiQPfYLGOoOvPpcpi07iAsHSaZc2";
+let currentUser = null;
+let syncReady = false;
+let lastSavedDb = null;
+let snapshotUnsubs = [];
+let lastPhotoDocs = new Map();
+let photoSyncQueue = Promise.resolve();
+const KEY='furniture_manager_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"orders":[],"ledger":[]}');
+const $=id=>document.getElementById(id), money=n=>'৳'+Number(n||0).toLocaleString('en-IN');
+const today=new Date().toISOString().slice(0,10);
+$('today').textContent=new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function cloneData(x){return JSON.parse(JSON.stringify(x));}
+function cloudSafeCustomer(c){const x={...c};delete x.photo;delete x.gallery;return x;}
+function cloudSafeOrder(o){const x={...o};delete x.productPhotos;return x;}
+function photoDocId(customerId,kind,index=0){return String(customerId)+'__'+kind+(kind==='gallery'?'_'+index:'');}
+function customerPhotoEntries(){const out=[];for(const c of db.customers||[]){if(c.photo)out.push({id:photoDocId(c.id,'main'),customerId:c.id,kind:'main',index:0,data:c.photo});(c.gallery||[]).forEach((data,index)=>{if(data)out.push({id:photoDocId(c.id,'gallery',index),customerId:c.id,kind:'gallery',index,data});});}return out;}
+function orderProductPhotoEntries(){const out=[];for(const o of db.orders||[])(o.productPhotos||[]).forEach((data,index)=>{if(data)out.push({id:String(o.id)+"__product_"+index,orderId:o.id,index,data});});return out;}
+function applyCloudOrderPhotos(docs){const map=new Map();for(const d of docs){if(!d||!d.orderId||!d.data)continue;if(!map.has(String(d.orderId)))map.set(String(d.orderId),[]);map.get(String(d.orderId))[Number(d.index)||0]=d.data;}for(const o of db.orders||[]){const photos=map.get(String(o.id));if(photos&&photos.length)o.productPhotos=photos.filter(Boolean);}}
+function syncOrderProductPhotos(){if(!currentUser||currentUser.uid!==OWNER_UID||!syncReady)return;const entries=orderProductPhotoEntries();photoSyncQueue=photoSyncQueue.then(async()=>{for(const item of entries){if(item.data.length>700000){setCloudStatus("একটি পণ্যের ছবি খুব বড় — আবার ছোট করে দিন");continue;}const key="order:"+item.id;if(lastPhotoDocs.get(key)===item.data)continue;await firestore.collection("orderProductPhotos").doc(item.id).set({orderId:item.orderId,index:item.index,data:item.data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});lastPhotoDocs.set(key,item.data);} }).catch(err=>{console.error("Order product photo sync error:",err);setCloudStatus("পণ্যের ছবি সিঙ্কে সমস্যা — ইন্টারনেট/ফ্রি সীমা পরীক্ষা করুন");});}
+function applyCloudPhotos(docs){const byCustomer=new Map();for(const d of docs){if(!d||!d.customerId||!d.data)continue;if(!byCustomer.has(String(d.customerId)))byCustomer.set(String(d.customerId),[]);byCustomer.get(String(d.customerId)).push(d);}for(const c of db.customers||[]){const entries=byCustomer.get(String(c.id))||[];const main=entries.find(x=>x.kind==='main');const gallery=entries.filter(x=>x.kind==='gallery').sort((a,b)=>Number(a.index)-Number(b.index)).map(x=>x.data);if(main)c.photo=main.data;if(gallery.length)c.gallery=gallery;}}
+function syncCustomerPhotos(){if(!currentUser||currentUser.uid!==OWNER_UID||!syncReady)return;const entries=customerPhotoEntries();photoSyncQueue=photoSyncQueue.then(async()=>{for(const item of entries){if(item.data.length>700000){setCloudStatus('একটি ছবি খুব বড় — ছবি ছোট করে আবার দিন');continue;}if(lastPhotoDocs.get(item.id)===item.data)continue;await firestore.collection('customerPhotos').doc(item.id).set({customerId:item.customerId,kind:item.kind,index:item.index,data:item.data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});lastPhotoDocs.set(item.id,item.data);}if(navigator.onLine)setCloudStatus('হিসাব ও ছবির সিঙ্ক সম্পন্ন');}).catch(err=>{console.error('Photo sync error:',err);setCloudStatus('ছবি সিঙ্কে সমস্যা — ইন্টারনেট/ফ্রি সীমা পরীক্ষা করুন');});}
+function setCloudStatus(msg){$('cloudStatus').textContent=msg;}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){alert('ডিভাইসের স্টোরেজ পূর্ণ। ছবি কমিয়ে বা ব্যাকআপ নিয়ে আবার চেষ্টা করুন।');throw e;}
+  renderAll();
+  if(currentUser&&syncReady){queueChangedRecords();syncCustomerPhotos();syncOrderProductPhotos();}
+}
+let syncQueue=Promise.resolve();
+function queueChangedRecords(){
+  const previous=lastSavedDb||{customers:[],orders:[],ledger:[]};
+  const current=cloneData(db);
+  lastSavedDb=current;
+  const jobs=[];
+  for(const name of ['customers','orders','ledger']){
+    const oldMap=new Map((previous[name]||[]).map(x=>[String(x.id),x]));
+    const newMap=new Map((current[name]||[]).map(x=>[String(x.id),x]));
+    for(const [id,item] of newMap){
+      const clean=name==='customers'?cloudSafeCustomer(item):(name==='orders'?cloudSafeOrder(item):item);
+      if(JSON.stringify(oldMap.get(id))!==JSON.stringify(item)) jobs.push({kind:'set',name,id,data:clean});
+    }
+    for(const id of oldMap.keys()) if(!newMap.has(id)) jobs.push({kind:'delete',name,id});
+  }
+  if(!jobs.length)return;
+  setCloudStatus(navigator.onLine?'সিঙ্ক হচ্ছে…':'অফলাইন — পরিবর্তন ডিভাইসে জমা আছে');
+  syncQueue=syncQueue.then(async()=>{
+    if(!currentUser||currentUser.uid!==OWNER_UID)throw new Error('অনুমোদিত Owner নয়');
+    for(const job of jobs){const ref=firestore.collection(job.name).doc(job.id);if(job.kind==='delete')await ref.delete();else await ref.set(job.data);}
+    if(navigator.onLine)setCloudStatus('সিঙ্কের অনুরোধ পাঠানো হয়েছে');
+  }).catch(err=>{console.error(err);setCloudStatus(navigator.onLine?'সিঙ্কে সমস্যা — আবার চেষ্টা হবে':'অফলাইন — পরিবর্তন ডিভাইসে জমা আছে');});
+}
+async function loadCloudData(){
+  await persistenceReady;
+  if(!currentUser||currentUser.uid!==OWNER_UID)throw new Error('এই অ্যাকাউন্ট Owner হিসেবে অনুমোদিত নয়');
+  // Firestore browser persistence keeps its own durable offline cache and queued writes.
+  const names=['customers','orders','ledger'];
+  const local=cloneData(db);
+  const cloud={customers:[],orders:[],ledger:[]};
+  for(const name of names){
+    const snap=await firestore.collection(name).get();
+    snap.forEach(doc=>cloud[name].push(doc.data()));
+  }
+  const photoSnap=await firestore.collection('customerPhotos').get();
+  const cloudPhotos=[];photoSnap.forEach(doc=>cloudPhotos.push(doc.data()));
+  const orderPhotoSnap=await firestore.collection('orderProductPhotos').get();
+  const cloudOrderPhotos=[];orderPhotoSnap.forEach(doc=>cloudOrderPhotos.push(doc.data()));
+  lastPhotoDocs=new Map(cloudPhotos.map(x=>[String(x.customerId)+'__'+String(x.kind)+(x.kind==='gallery'?'_'+Number(x.index):''),x.data]));cloudOrderPhotos.forEach(x=>lastPhotoDocs.set('order:'+String(x.orderId)+'__product_'+Number(x.index),x.data));
+  for(const name of names){
+    const remoteIds=new Set(cloud[name].map(x=>String(x.id)));
+    const localMissing=local[name].filter(x=>!remoteIds.has(String(x.id)));
+    db[name]=[...cloud[name],...localMissing];
+  }
+  // Keep local photos where available, then fill missing images from the cloud photo collection.
+  const localPhotos=new Map((local.customers||[]).map(c=>[String(c.id),{photo:c.photo||null,gallery:c.gallery||[]} ]));
+  db.customers=db.customers.map(c=>({...c,...(localPhotos.get(String(c.id))||{})}));
+  const localOrderPhotos=new Map((local.orders||[]).map(o=>[String(o.id),o.productPhotos||[]]));db.orders=db.orders.map(o=>({...o,productPhotos:localOrderPhotos.get(String(o.id))||[]}));
+  applyCloudPhotos(cloudPhotos);applyCloudOrderPhotos(cloudOrderPhotos);
+  localStorage.setItem(KEY,JSON.stringify(db));
+  lastSavedDb=cloneData(cloud);
+  syncReady=true;
+  renderAll();
+  // Upload only local records missing from cloud; never delete a cloud-only record during sync.
+  queueChangedRecords();
+  syncCustomerPhotos();syncOrderProductPhotos();
+  for(const name of names){
+    const unsub=firestore.collection(name).onSnapshot({includeMetadataChanges:true},snap=>{
+      if(!currentUser||currentUser.uid!==OWNER_UID)return;
+      const incoming=[];snap.forEach(doc=>incoming.push(doc.data()));
+      const photoMap=new Map((db.customers||[]).map(c=>[String(c.id),{photo:c.photo||null,gallery:c.gallery||[]} ]));const orderPhotoMap=new Map((db.orders||[]).map(o=>[String(o.id),o.productPhotos||[]]));
+      db[name]=incoming;
+      if(name==='customers')db.customers=db.customers.map(c=>({...c,...(photoMap.get(String(c.id))||{})}));
+      if(name==='orders')db.orders=db.orders.map(o=>({...o,productPhotos:orderPhotoMap.get(String(o.id))||[]}));
+      try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){console.warn('Local cache could not be updated',e);}
+      lastSavedDb=cloneData(db);
+      renderAll();
+      setCloudStatus(snap.metadata.fromCache?'অফলাইন ক্যাশে — সিঙ্ক অপেক্ষমাণ':(snap.metadata.hasPendingWrites?'সিঙ্ক হচ্ছে…':'অনলাইনে সিঙ্ক হয়েছে'));
+    },err=>{console.error(err);setCloudStatus('লাইভ সিঙ্কে সমস্যা');});
+    snapshotUnsubs.push(unsub);
+  }
+  const orderPhotoUnsub=firestore.collection('orderProductPhotos').onSnapshot({includeMetadataChanges:true},snap=>{if(!currentUser||currentUser.uid!==OWNER_UID)return;const incoming=[];snap.forEach(doc=>incoming.push(doc.data()));incoming.forEach(x=>lastPhotoDocs.set('order:'+String(x.orderId)+'__product_'+Number(x.index),x.data));applyCloudOrderPhotos(incoming);try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){console.warn('Local order photo cache full',e);}renderAll();});snapshotUnsubs.push(orderPhotoUnsub);
+  const photoUnsub=firestore.collection('customerPhotos').onSnapshot({includeMetadataChanges:true},snap=>{if(!currentUser||currentUser.uid!==OWNER_UID)return;const incoming=[];snap.forEach(doc=>incoming.push(doc.data()));lastPhotoDocs=new Map(incoming.map(x=>[String(x.customerId)+'__'+String(x.kind)+(x.kind==='gallery'?'_'+Number(x.index):''),x.data]));applyCloudPhotos(incoming);try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){console.warn('Local photo cache full',e);}renderAll();});snapshotUnsubs.push(photoUnsub);
+}
+function stopSnapshots(){snapshotUnsubs.forEach(fn=>{try{fn()}catch(_){}});snapshotUnsubs=[];syncReady=false;}
+function signOutApp(){return auth.signOut();}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn'),msg=$('loginMessage');btn.disabled=true;msg.textContent='লগইন হচ্ছে...';try{await auth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){msg.textContent=err.code==='auth/invalid-credential'?'ইমেইল বা পাসওয়ার্ড সঠিক নয়।':(err.message||'লগইন করা যায়নি');}finally{btn.disabled=false;}});
+auth.onAuthStateChanged(async user=>{
+  stopSnapshots();currentUser=user;
+  if(!user){$('loginScreen').classList.remove('hidden');$('appMain').classList.add('hidden');$('signOutBtn').classList.add('hidden');setCloudStatus('লগইন প্রয়োজন');return;}
+  if(user.uid!==OWNER_UID){await auth.signOut();$('loginMessage').textContent='এই অ্যাকাউন্টটি Owner হিসেবে অনুমোদিত নয়।';return;}
+  $('loginScreen').classList.add('hidden');$('appMain').classList.remove('hidden');$('signOutBtn').classList.remove('hidden');setCloudStatus(navigator.onLine?'ডেটা লোড হচ্ছে…':'অফলাইন — সংরক্ষিত তথ্য দেখানো হচ্ছে');
+  try{await loadCloudData();}catch(err){console.error(err);setCloudStatus('ক্লাউড সংযোগ হয়নি — স্থানীয় তথ্য আছে');alert('Firebase থেকে তথ্য আনা যায়নি। ইন্টারনেট থাকলে আবার খুলুন। স্থানীয় তথ্য মুছবেন না। '+(err.message||''));renderAll();}
+});
+window.addEventListener('online',()=>{if(currentUser){setCloudStatus('ইন্টারনেট ফিরেছে — সিঙ্ক হচ্ছে…');if(syncReady){queueChangedRecords();syncCustomerPhotos();syncOrderProductPhotos();}else loadCloudData().catch(err=>{console.error(err);setCloudStatus('পুনঃসংযোগ হয়নি — আবার চেষ্টা করুন');});}});
+window.addEventListener('offline',()=>{if(currentUser)setCloudStatus('অফলাইন — পরিবর্তন ডিভাইসে জমা আছে');});
+function showTab(tab){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));renderAll()}
+function id(prefix,n){const token=(crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);return prefix+'-'+token.slice(0,8).toUpperCase()}
+function customerName(cid){return db.customers.find(c=>c.id===cid)?.name||'মুছে ফেলা কাস্টমার'}
+function due(o){return Math.max(0,Number(o.total)-Number(o.advance||0)-Number(o.paidLater||0))}
+let cropResolve=null,cropReject=null,cropObjectUrl=null,cropDrag=null;
+function closeCropper(){ $('cropModal').classList.remove('open');if(cropObjectUrl){URL.revokeObjectURL(cropObjectUrl);cropObjectUrl=null;} }
+function cropBoxFull(){const b=$('cropBox');b.style.left='0%';b.style.top='0%';b.style.width='100%';b.style.height='100%';}
+function cropperPointerDown(e,mode){e.preventDefault();const b=$('cropBox'),r=b.getBoundingClientRect();cropDrag={mode,startX:e.clientX,startY:e.clientY,left:r.left,top:r.top,width:r.width,height:r.height,parent:$('cropWrap').getBoundingClientRect()};(mode==='move'?b:$('cropHandle')).setPointerCapture?.(e.pointerId);}
+function cropperPointerMove(e){if(!cropDrag)return;const d=cropDrag,dx=e.clientX-d.startX,dy=e.clientY-d.startY,p=d.parent,b=$('cropBox');let left=d.left-p.left,top=d.top-p.top,w=d.width,h=d.height;if(d.mode==='move'){left=Math.max(0,Math.min(p.width-w,left+dx));top=Math.max(0,Math.min(p.height-h,top+dy));}else{w=Math.max(45,Math.min(p.width-left,w+dx));h=Math.max(45,Math.min(p.height-top,h+dy));}b.style.left=(left/p.width*100)+'%';b.style.top=(top/p.height*100)+'%';b.style.width=(w/p.width*100)+'%';b.style.height=(h/p.height*100)+'%';}
+function cropperPointerUp(){cropDrag=null;}
+$('cropBox').addEventListener('pointerdown',e=>{if(e.target!==$('cropHandle'))cropperPointerDown(e,'move')});$('cropHandle').addEventListener('pointerdown',e=>cropperPointerDown(e,'resize'));window.addEventListener('pointermove',cropperPointerMove);window.addEventListener('pointerup',cropperPointerUp);$('cropFullBtn').onclick=cropBoxFull;
+$('cropCancelBtn').onclick=()=>{closeCropper();if(cropReject)cropReject(new Error('ছবি নির্বাচন বাতিল করা হয়েছে'));cropResolve=cropReject=null;};
+function makePhotoWithinLimit(sourceCanvas){const limit=650000;let w=sourceCanvas.width,h=sourceCanvas.height,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');for(let pass=0;pass<12;pass++){canvas.width=w;canvas.height=h;ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sourceCanvas,0,0,w,h);for(let quality of [.90,.86,.82,.78,.74,.70,.66,.62,.58,.54]){const data=canvas.toDataURL('image/jpeg',quality);if(data.length<=limit)return data;}w=Math.max(320,Math.round(w*.88));h=Math.max(320,Math.round(h*.88));if(w===canvas.width&&h===canvas.height)break;}const last=canvas.toDataURL('image/jpeg',.5);if(last.length<=700000)return last;throw new Error('ছবিটি অ্যাপের নির্ধারিত সীমার মধ্যে আনা যায়নি। একটু ছোট অংশ নির্বাচন করে আবার চেষ্টা করুন।');}
+$('cropApplyBtn').onclick=()=>{try{const im=$('cropImage'),b=$('cropBox').getBoundingClientRect(),ir=im.getBoundingClientRect();const sx=im.naturalWidth/ir.width,sy=im.naturalHeight/ir.height;const x=Math.max(0,(b.left-ir.left)*sx),y=Math.max(0,(b.top-ir.top)*sy),w=Math.min(im.naturalWidth-x,b.width*sx),h=Math.min(im.naturalHeight-y,b.height*sy);if(w<10||h<10)throw new Error('ছবির অংশটি আরেকটু বড় করে নির্বাচন করুন');const c=document.createElement('canvas');const scale=Math.min(1,1600/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,x,y,w,h,0,0,c.width,c.height);const data=makePhotoWithinLimit(c);closeCropper();const done=cropResolve;cropResolve=cropReject=null;done(data);}catch(err){alert(err.message||'ছবি প্রস্তুত করা যায়নি');}};
+function imageData(file){if(!file)return Promise.resolve(null);if(!file.type.startsWith('image/'))return Promise.reject(new Error('শুধু ছবির ফাইল নির্বাচন করুন'));return new Promise((resolve,reject)=>{cropResolve=resolve;cropReject=reject;cropObjectUrl=URL.createObjectURL(file);const im=$('cropImage');im.onload=()=>{const wrap=$('cropWrap');wrap.style.width=im.clientWidth+'px';wrap.style.height=im.clientHeight+'px';$('cropBox').style.left='8%';$('cropBox').style.top='8%';$('cropBox').style.width='84%';$('cropBox').style.height='84%';$('cropModal').classList.add('open');};im.onerror=()=>{closeCropper();cropResolve=cropReject=null;reject(new Error('ছবি খোলা যায়নি'));};$('cropModal').classList.add('open');im.src=cropObjectUrl;});}
+$('customerForm').addEventListener('submit',async e=>{e.preventDefault();let form=e.target,f=new FormData(form),btn=form.querySelector('button');btn.disabled=true;try{let photo=await imageData(form.elements.photo.files[0]),gallery=[];for(let file of Array.from(form.elements.gallery.files).slice(0,5))gallery.push(await imageData(file));db.customers.push({id:id('CU',db.customers.length+1),name:f.get('name'),phone:f.get('phone'),address:f.get('address'),note:f.get('note'),photo,gallery,created:today});form.reset();save();alert(navigator.onLine?'কাস্টমারের তথ্য ও ছবির সিঙ্কের চেষ্টা শুরু হয়েছে। অন্য ডিভাইসে দেখতে হলে সেখানে একই Owner অ্যাকাউন্টে লগইন করতে হবে।':'কাস্টমারের তথ্য ও ছবি এই ডিভাইসে রাখা হয়েছে। ইন্টারনেট ফিরলে সিঙ্কের চেষ্টা হবে।')}catch(err){alert(err.message||'ছবি সংরক্ষণ করা যায়নি')}finally{btn.disabled=false}});
+$('orderForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.target,f=new FormData(form),btn=form.querySelector('button');btn.disabled=true;try{const productPhotos=[];for(const file of Array.from(form.elements.productPhotos.files||[]).slice(0,7))productPhotos.push(await imageData(file));const productNames=String(f.get('productNames')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(productNames.length>15){alert('সর্বোচ্চ ১৫টি পণ্যের নাম লেখা যাবে।');return;}let o={id:id('ORD',db.orders.length+1),customerId:f.get('customerId'),work:f.get('work'),productNames,date:f.get('date'),delivery:f.get('delivery'),total:+f.get('total'),advance:+f.get('advance'),paidLater:0,status:f.get('status'),details:f.get('details'),note:f.get('note'),productPhotos};if(o.advance>o.total)return alert('অগ্রিম মোট মূল্যের বেশি হতে পারে না');db.orders.push(o);if(o.advance)db.ledger.push({id:id('TX',db.ledger.length+1),type:'in',date:o.date,amount:o.advance,category:'অর্ডারের অগ্রিম',person:customerName(o.customerId),description:o.id});form.reset();form.elements.date.value=today;save();alert(navigator.onLine?'অর্ডার ও পণ্যের ছবির সিঙ্কের চেষ্টা শুরু হয়েছে।':'অর্ডার ও ছবি এই ডিভাইসে রাখা হয়েছে; ইন্টারনেট ফিরলে সিঙ্ক হবে।');}catch(err){alert(err.message||'অর্ডার/ছবি সংরক্ষণ করা যায়নি');}finally{btn.disabled=false;}});
+$('ledgerForm').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);db.ledger.push({id:id('TX',db.ledger.length+1),type:f.get('type'),date:f.get('date'),amount:+f.get('amount'),category:f.get('category'),person:f.get('person'),description:f.get('description')});e.target.reset();e.target.elements.date.value=today;save();alert('লেনদেন সংরক্ষণ হয়েছে')});
+function renderCustomers(){let q=($('customerSearch')?.value||'').toLowerCase();let rows=db.customers.filter(c=>(c.name+c.id+c.phone).toLowerCase().includes(q));$('customerTable').innerHTML=rows.length?`<table><thead><tr><th>ছবি</th><th>আইডি</th><th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>অ্যাকশন</th></tr></thead><tbody>${rows.map(c=>`<tr><td>${c.photo?`<img src="${c.photo}" style="width:52px;height:52px;object-fit:cover;border-radius:8px">`:'ছবি নেই'}${c.gallery?.length?`<br><span class="muted">${c.gallery.length}টি অতিরিক্ত</span>`:''}</td><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.address||'—')}</td><td><button class="btn light" onclick="viewCustomerPhotos('${c.id}')">ছবি দেখুন</button> <button class="btn danger" onclick="delCustomer('${c.id}')">মুছুন</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">এখনো কোনো কাস্টমার যোগ করা হয়নি।</div>'}
+function renderOrders(){let q=($('orderSearch')?.value||'').toLowerCase();let rows=db.orders.filter(o=>(o.id+o.work+customerName(o.customerId)).toLowerCase().includes(q));$('orderTable').innerHTML=rows.length?`<table><thead><tr><th>অর্ডার</th><th>কাস্টমার</th><th>কাজ ও তারিখ</th><th>মূল্য</th><th>বকেয়া</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${o.id}</td><td>${esc(customerName(o.customerId))}<br><span class="muted">${o.customerId}</span></td><td>${esc(o.work)}<br><span class="muted">${o.date} → ${o.delivery||'তারিখ নেই'}</span></td><td>${money(o.total)}</td><td>${money(due(o))}</td><td><select onchange="setStatus('${o.id}',this.value)">${['নতুন','কাজ চলছে','সম্পন্ন','ডেলিভারি হয়েছে','বাতিল'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="btn light" onclick="addPayment('${o.id}')">টাকা নিন</button> <button class="btn danger" onclick="delOrder('${o.id}')">মুছুন</button></td></tr><tr><td colspan="7" class="muted">${(o.productNames||[]).length?`পণ্যের তালিকা: <ol style="margin:6px 0 6px 20px">${o.productNames.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:''}বিস্তারিত: ${esc(o.details||'—')} ${esc(o.note||'')} ${(o.productPhotos||[]).length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${o.productPhotos.map(src=>`<img src="${src}" style="width:76px;height:76px;object-fit:cover;border-radius:8px">`).join('')}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">এখনো কোনো অর্ডার নেই।</div>'}
+function renderLedger(){let rows=[...db.ledger].sort((a,b)=>b.date.localeCompare(a.date));$('ledgerTable').innerHTML=rows.length?`<table><thead><tr><th>তারিখ</th><th>ধরন</th><th>খাত</th><th>বিবরণ</th><th>পরিমাণ</th><th></th></tr></thead><tbody>${rows.map(t=>`<tr><td>${t.date}</td><td><span class="pill ${t.type==='out'?'red':''}">${t.type==='in'?'আয়':'খরচ'}</span></td><td>${esc(t.category||'')}</td><td>${esc((t.person||'')+' '+(t.description||''))}</td><td>${money(t.amount)}</td><td><button class="btn danger" onclick="delTx('${t.id}')">মুছুন</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">এখনো কোনো লেনদেন নেই।</div>'}
+function renderHome(){let ins=db.ledger.filter(t=>t.type==='in'),outs=db.ledger.filter(t=>t.type==='out');$('todayIn').textContent=money(ins.filter(t=>t.date===today).reduce((s,t)=>s+t.amount,0));$('todayOut').textContent=money(outs.filter(t=>t.date===today).reduce((s,t)=>s+t.amount,0));$('activeOrders').textContent=db.orders.filter(o=>!['সম্পন্ন','ডেলিভারি হয়েছে','বাতিল'].includes(o.status)).length.toLocaleString('bn-BD');$('dueTotal').textContent=money(db.orders.reduce((s,o)=>s+due(o),0));let recent=[...db.orders].slice(-5).reverse();$('recentOrders').innerHTML=recent.length?`<table><tr><th>অর্ডার</th><th>কাস্টমার</th><th>কাজ</th><th>বকেয়া</th></tr>${recent.map(o=>`<tr><td>${o.id}</td><td>${esc(customerName(o.customerId))}</td><td>${esc(o.work)}</td><td>${money(due(o))}</td></tr>`).join('')}</table>`:'<div class="empty">নতুন অর্ডার এখানে দেখা যাবে।</div>'}
+function renderReports(){let inc=db.ledger.filter(t=>t.type==='in').reduce((s,t)=>s+t.amount,0),out=db.ledger.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);$('allIn').textContent=money(inc);$('allOut').textContent=money(out);$('orderValue').textContent=money(db.orders.reduce((s,o)=>s+o.total,0));$('net').textContent=money(inc-out);$('dueReport').innerHTML=db.customers.length?`<table><tr><th>কাস্টমার</th><th>আইডি</th><th>মোট বকেয়া</th></tr>${db.customers.map(c=>{let d=db.orders.filter(o=>o.customerId===c.id).reduce((s,o)=>s+due(o),0);return `<tr><td>${esc(c.name)}</td><td>${c.id}</td><td>${money(d)}</td></tr>`}).join('')}</table>`:'<div class="empty">কাস্টমার নেই।</div>'}
+function renderAll(){renderHome();renderCustomers();renderOrders();renderLedger();renderReports();$('orderCustomer').innerHTML='<option value="">কাস্টমার নির্বাচন করুন</option>'+db.customers.map(c=>`<option value="${c.id}">${c.id} — ${esc(c.name)}</option>`).join('');$('dataStats').textContent=`কাস্টমার: ${db.customers.length} | অর্ডার: ${db.orders.length} | লেনদেন: ${db.ledger.length}`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function viewCustomerPhotos(cid){let c=db.customers.find(x=>x.id===cid);let imgs=[c?.photo,...(c?.gallery||[])].filter(Boolean);if(!imgs.length)return alert('এই কাস্টমারের কোনো ছবি নেই');let w=window.open();if(w)w.document.write(`<title>${esc(c.name)} - ছবি</title><body style="font-family:sans-serif"><h3>${esc(c.name)} (${c.id})</h3><div style="display:flex;gap:12px;flex-wrap:wrap">${imgs.map(src=>`<img src="${src}" style="width:min(42vw,320px);height:280px;object-fit:contain;background:#eee;border-radius:8px">`).join('')}</div></body>`)}
+function delCustomer(cid){if(db.orders.some(o=>o.customerId===cid))return alert('এই কাস্টমারের অর্ডার আছে, তাই আগে অর্ডারগুলো নিষ্পত্তি করুন।');if(confirm('কাস্টমার মুছবেন?')){db.customers=db.customers.filter(c=>c.id!==cid);save();if(currentUser&&syncReady){firestore.collection('customerPhotos').where('customerId','==',cid).get().then(s=>{const batch=firestore.batch();s.forEach(d=>batch.delete(d.ref));return batch.commit();}).catch(e=>console.warn('Photo cleanup failed',e));}}}
+function delOrder(oid){if(confirm('অর্ডারটি মুছবেন?')){db.orders=db.orders.filter(o=>o.id!==oid);save()}}
+function delTx(tid){if(confirm('লেনদেনটি মুছবেন?')){db.ledger=db.ledger.filter(t=>t.id!==tid);save()}}
+function setStatus(oid,status){let o=db.orders.find(x=>x.id===oid);if(o){o.status=status;save()}}
+function addPayment(oid){let o=db.orders.find(x=>x.id===oid);if(!o)return;let n=Number(prompt('কত টাকা জমা দিলেন? বকেয়া: '+due(o)));if(!n||n<0)return;if(n>due(o))return alert('জমার পরিমাণ বকেয়ার বেশি।');o.paidLater+=n;db.ledger.push({id:id('TX',db.ledger.length+1),type:'in',date:today,amount:n,category:'অর্ডারের বাকি আদায়',person:customerName(o.customerId),description:o.id});save()}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='furniture-manager-backup-'+today+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.orders)||!Array.isArray(d.ledger))throw 0;if(confirm('বর্তমান তথ্যের জায়গায় ব্যাকআপের তথ্য বসাবেন?')){db=d;save();alert('ব্যাকআপ পুনরুদ্ধার হয়েছে')}}catch(_){alert('সঠিক ব্যাকআপ ফাইল নয়')}};r.readAsText(f)}
+$('orderForm').elements.date.value=today;$('ledgerForm').elements.date.value=today;
+</script></body></html>
