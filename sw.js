@@ -1,5 +1,5 @@
 /* HR Furni Smart offline app-shell cache. Does not cache Firebase data/API responses. */
-const CACHE_NAME = 'hr-furni-smart-shell-v1';
+const CACHE_NAME = 'hr-furni-smart-shell-v2';
 const APP_SHELL = ['./', './index.html'];
 const FIREBASE_SDK = [
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
