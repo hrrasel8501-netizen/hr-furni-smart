@@ -94,6 +94,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 
 <div id="backup" class="page hidden"><div class="panel"><h2>ডেটা ব্যাকআপ ও পুনরুদ্ধার</h2><p class="muted">হিসাবের তথ্য Firestore-এ সিঙ্ক হয়। তবুও নিয়মিত JSON ব্যাকআপ ডাউনলোড করে নিরাপদে রাখুন।</p><div class="actions"><button class="btn primary" onclick="exportData()">ব্যাকআপ ডাউনলোড</button><label class="btn light" style="display:inline-block">ব্যাকআপ ফাইল আপলোড <input type="file" accept="application/json" onchange="importData(event)" style="display:none"></label></div><div class="notice">Owner-only প্রবেশ চালু। কাস্টমারের ছবি ছোট করে Firestore-এর আলাদা customerPhotos সংগ্রহে সিঙ্ক হয়। Firestore-এর ফ্রি সীমা ছাড়ালে সিঙ্ক ব্যর্থ হতে পারে; কোনো বিলিং স্বয়ংক্রিয়ভাবে চালু হবে না। নিয়মিত ব্যাকআপ রাখুন।</div><h3>বর্তমান ডিভাইসের তথ্য</h3><div id="dataStats" class="muted"></div></div></div>
 </div>
+<script>
+// Install an app-scoped service worker so the app shell and Firebase SDK can load offline.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(err => console.warn('Offline cache registration failed:', err));
+  });
+}
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
