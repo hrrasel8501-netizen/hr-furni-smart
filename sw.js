@@ -1,6 +1,6 @@
-/* HR Furni Smart offline app-shell cache. Does not cache Firebase data/API responses. */
-const CACHE_NAME = 'hr-furni-smart-shell-v2';
-const APP_SHELL = ['./', './index.html'];
+/* HR Furni Smart offline app-shell cache with branded assets. */
+const CACHE_NAME = 'hr-furni-smart-shell-v5';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './logo.webp', './app-icon-192.png', './app-icon-512.png'];
 const FIREBASE_SDK = [
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
@@ -25,8 +25,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   const isFirebaseSdk = url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
-  const isAppShell = url.origin === self.location.origin && (request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/'));
-  if (!isFirebaseSdk && !isAppShell) return;
+  const isAppAsset = url.origin === self.location.origin && (request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.webmanifest') || url.pathname.endsWith('/logo.webp') || url.pathname.endsWith('/app-icon-192.png') || url.pathname.endsWith('/app-icon-512.png'));
+  if (!isFirebaseSdk && !isAppAsset) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request, { ignoreSearch: true });
@@ -36,7 +36,7 @@ self.addEventListener('fetch', event => {
       if (response && (response.ok || response.type === 'opaque')) cache.put(request, response.clone()).catch(() => {});
       return response;
     } catch (error) {
-      if (isAppShell) {
+      if (request.mode === 'navigate') {
         const fallback = await cache.match('./index.html');
         if (fallback) return fallback;
       }

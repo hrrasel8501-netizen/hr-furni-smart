@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173c35">
+<meta name="description" content="HR Furni Smart — ফার্নিচার ব্যবসার হিসাব ও অর্ডার ব্যবস্থাপনা">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png">
+<link rel="apple-touch-icon" href="./app-icon-192.png">
 <title>HR Furni Smart</title>
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#172923;--muted:#718078;--green:#1d6654;--line:#e4eae5;--gold:#d49a36;--red:#b64b45}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
 header{background:#173c35;color:white;padding:18px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
-header h1{font-size:20px;margin:0}header small{opacity:.75}.wrap{max-width:1100px;margin:auto;padding:18px}
+header h1{font-size:20px;margin:0}header small{opacity:.75}.brand-head{display:flex;align-items:center;gap:11px;min-width:0}.brand-head img{width:46px;height:46px;object-fit:cover;border-radius:11px;background:#fff;flex:0 0 auto}.brand-login-logo{display:block;width:min(210px,65%);height:auto;margin:0 auto 14px;border-radius:16px}.login-title{text-align:center;margin:0 0 8px}@media(max-width:420px){.brand-head img{width:40px;height:40px}.brand-head h1{font-size:18px}}.wrap{max-width:1100px;margin:auto;padding:18px}
 nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}nav button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#e5eee9;color:#205545;font-weight:650;cursor:pointer;white-space:nowrap}
 nav button.active,.btn.primary{background:var(--green);color:white}.btn.light{background:#eef2ef;color:#244b40}.btn.danger{background:#fae9e7;color:#9c342f}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 2px 8px #10291a08}
@@ -29,9 +33,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<header><div><h1>🪵 HR Furni Smart</h1><small>ফার্নিচার ব্যবসার হিসাব ও অর্ডার ব্যবস্থাপনা</small></div><div style="text-align:right"><div id="today" style="font-size:13px"></div><small id="cloudStatus">লগইন প্রয়োজন</small> <button id="signOutBtn" class="btn light hidden" onclick="signOutApp()">লগআউট</button></div></header>
+<header><div class="brand-head"><img src="./app-icon-192.png" alt="HR Furni Smart অ্যাপ আইকন"><div><h1>HR Furni Smart</h1><small>ফার্নিচার ব্যবসার হিসাব ও অর্ডার ব্যবস্থাপনা</small></div></div><div style="text-align:right"><div id="today" style="font-size:13px"></div><small id="cloudStatus">লগইন প্রয়োজন</small> <button id="signOutBtn" class="btn light hidden" onclick="signOutApp()">লগআউট</button></div></header>
 <div id="loginScreen" style="max-width:440px;margin:35px auto;padding:18px">
- <div class="panel"><h2>HR Furni Smart — Owner Login</h2><p class="muted">আপনার Firebase Owner অ্যাকাউন্টের ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
+ <div class="panel"><img class="brand-login-logo" src="./logo.webp" alt="HR Furni Smart লোগো"><h2 class="login-title">HR Furni Smart — Owner Login</h2><p class="muted">আপনার Firebase Owner অ্যাকাউন্টের ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
  <form id="loginForm"><div style="margin:12px 0"><label>ইমেইল</label><input id="loginEmail" type="email" autocomplete="username" required></div><div style="margin:12px 0"><label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password" required></div><button class="btn primary" id="loginBtn" type="submit">লগইন</button><p id="loginMessage" class="muted" role="status"></p></form>
  <div class="notice">শুধু অনুমোদিত Owner অ্যাকাউন্ট প্রবেশ করতে পারবে। পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না।</div></div>
 </div>
