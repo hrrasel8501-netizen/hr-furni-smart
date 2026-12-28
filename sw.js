@@ -1,5 +1,5 @@
 /* HR Furni Smart offline app-shell cache with branded assets. */
-const CACHE_NAME = 'hr-furni-smart-shell-v5';
+const CACHE_NAME = 'hr-furni-smart-shell-v6';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './logo.webp', './app-icon-192.png', './app-icon-512.png'];
 const FIREBASE_SDK = [
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
